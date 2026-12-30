@@ -57,6 +57,9 @@ def init_db():
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
     )""")
+    cols = [r[1] for r in db.execute("PRAGMA table_info(links)").fetchall()]
+    if "type" not in cols:
+        db.execute("ALTER TABLE links ADD COLUMN type TEXT NOT NULL DEFAULT '其他'")
     db.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
     if not db.execute("SELECT 1 FROM settings WHERE key = 'admin_hash'").fetchone():
         db.execute("INSERT INTO settings (key, value) VALUES ('admin_hash', ?)",
@@ -87,10 +90,15 @@ def norm_url(raw):
     return u, None
 
 
+def norm_type(raw):
+    t = (raw or "").strip() or "其他"
+    return t[:20]
+
+
 def row_dict(r):
     return {"code": r["code"], "url": r["url"], "note": r["note"],
-            "hits": r["hits"], "created_at": r["created_at"],
-            "updated_at": r["updated_at"]}
+            "type": r["type"] or "其他", "hits": r["hits"],
+            "created_at": r["created_at"], "updated_at": r["updated_at"]}
 
 
 def share_url(code):
@@ -136,8 +144,8 @@ def short_link(code):
     db.execute("UPDATE links SET hits = hits + 1 WHERE code = ?", (code.lower(),))
     db.commit()
     return render_template("target.html", code=r["code"], url=r["url"],
-                           note=r["note"], hits=r["hits"] + 1,
-                           share=share_url(r["code"]))
+                           note=r["note"], type=r["type"] or "其他",
+                           hits=r["hits"] + 1, share=share_url(r["code"]))
 
 
 @app.route("/favicon.ico")
@@ -198,12 +206,16 @@ def api_list():
     if err:
         return err
     q = (request.args.get("q") or "").strip().lower()
+    tf = (request.args.get("type") or "").strip()
     rows = get_db().execute("SELECT * FROM links ORDER BY created_at DESC, code").fetchall()
     out = []
     for r in rows:
         d = row_dict(r)
         d["share"] = share_url(d["code"])
-        if q and q not in d["code"] and q not in d["url"].lower() and q not in d["note"].lower():
+        if tf and d["type"] != tf:
+            continue
+        if q and q not in d["code"] and q not in d["url"].lower() \
+                and q not in d["note"].lower() and q not in d["type"].lower():
             continue
         out.append(d)
     return jsonify(links=out,
@@ -221,10 +233,11 @@ def api_create():
     if e:
         return jsonify(ok=False, error=e), 400
     note = (data.get("note") or "").strip()
+    typ = norm_type(data.get("type"))
     code = new_code()
     db = get_db()
-    db.execute("INSERT INTO links (code, url, note, hits, created_at, updated_at) "
-               "VALUES (?, ?, ?, 0, ?, ?)", (code, url, note, now(), now()))
+    db.execute("INSERT INTO links (code, url, note, type, hits, created_at, updated_at) "
+               "VALUES (?, ?, ?, ?, 0, ?, ?)", (code, url, note, typ, now(), now()))
     db.commit()
     return jsonify(ok=True, code=code, url=url, note=note, share=share_url(code))
 
@@ -243,8 +256,9 @@ def api_update(code):
     if e:
         return jsonify(ok=False, error=e), 400
     note = r["note"] if data.get("note") is None else str(data["note"]).strip()
-    db.execute("UPDATE links SET url = ?, note = ?, updated_at = ? WHERE code = ?",
-               (url, note, now(), code))
+    typ = r["type"] if data.get("type") is None else norm_type(data["type"])
+    db.execute("UPDATE links SET url = ?, note = ?, type = ?, updated_at = ? WHERE code = ?",
+               (url, note, typ, now(), code))
     db.commit()
     return jsonify(ok=True, code=code, url=url, note=note)
 

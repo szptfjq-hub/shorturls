@@ -37,8 +37,9 @@
   .toolbar{display:flex;gap:10px;margin-bottom:12px}
   .toolbar input{flex:1}
 
-  input,textarea{border:1px solid var(--line);border-radius:9px;padding:9px 12px;
+  input,textarea,select{border:1px solid var(--line);border-radius:9px;padding:9px 12px;
     font:inherit;background:#fbfbfe;color:var(--ink);outline:none;width:100%}
+  .sel{width:auto;min-width:104px;cursor:pointer}
   input:focus,textarea:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(91,108,255,.14)}
   textarea{resize:vertical}
 
@@ -60,15 +61,17 @@
   tr:hover td{background:#fafaff}
   .num{font-variant-numeric:tabular-nums;white-space:nowrap}
   .ops{white-space:nowrap}
-  .truncate{display:inline-block;max-width:230px;overflow:hidden;
+  .truncate{display:inline-block;max-width:190px;overflow:hidden;
     text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
   @media (max-width:880px){
-    .c-time{display:none}
+    .c-time,.c-type{display:none}
     .truncate{max-width:140px}
     td,th{padding:9px 7px}
   }
   .pill{display:inline-block;background:var(--pill);color:var(--pill-ink);border-radius:6px;
     padding:2px 8px;font-family:Consolas,Menlo,monospace;font-size:13px;letter-spacing:.5px}
+  .tpill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;
+    font-weight:600;white-space:nowrap}
   a{color:var(--pill-ink);text-decoration:none}
   a:hover{text-decoration:underline}
   .muted{color:var(--muted)}
@@ -116,12 +119,17 @@
   <div class="card">
     <div class="toolbar">
       <input id="q" placeholder="搜索短链接 / 目标地址 / 备注 …">
+      <select id="f-type" class="sel">
+        <option value="">全部类型</option>
+        <option>网站</option><option>视频</option><option>图片</option>
+        <option>文件</option><option>文档</option><option>其他</option>
+      </select>
       <button class="btn" id="btn-pass" title="更改 / 重置管理密码">更改密码</button>
       <button class="btn" id="btn-logout" title="退出管理">退出</button>
     </div>
     <table>
       <thead><tr>
-        <th style="width:108px">短链接</th><th>目标地址</th><th style="width:160px">备注</th>
+        <th style="width:100px">短链接</th><th class="c-type" style="width:64px">类型</th><th>目标地址</th><th style="width:140px">备注</th>
         <th style="width:52px">点击</th><th class="c-time" style="width:122px">创建时间</th><th style="width:172px">操作</th>
       </tr></thead>
       <tbody id="tbody"></tbody>
@@ -140,6 +148,11 @@
     <h2 id="m-title">新建短链接</h2>
     <label>目标地址 *</label>
     <input id="m-url" placeholder="https://example.com/very/long/path">
+    <label>类型</label>
+    <select id="m-type">
+      <option>网站</option><option>视频</option><option>图片</option>
+      <option>文件</option><option>文档</option><option>其他</option>
+    </select>
     <label>备注（朋友会看到）</label>
     <textarea id="m-note" rows="3" placeholder="例如：这是给小明的安装包下载页"></textarea>
     <div class="modal-actions">
@@ -206,6 +219,12 @@ let links = [], editing = null;
 const $ = id => document.getElementById(id);
 const esc = s => (s || "").replace(/[&<>"']/g,
   c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TYPE_COLORS = {"网站": "#5b6cff", "视频": "#e5484d", "图片": "#30a46c",
+  "文件": "#d97706", "文档": "#2563eb", "其他": "#8a8fa3"};
+const tpill = t => {
+  const c = TYPE_COLORS[t] || "#8a8fa3";
+  return `<span class="tpill" style="color:${c};background:${c}1c">${esc(t)}</span>`;
+};
 
 function toast(msg){
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
@@ -234,7 +253,11 @@ async function doLogin(){
 
 async function load(){
   const q = $("q").value.trim();
-  const j = await api("/api/links" + (q ? "?q=" + encodeURIComponent(q) : ""));
+  const t = $("f-type").value;
+  const ps = [];
+  if (q) ps.push("q=" + encodeURIComponent(q));
+  if (t) ps.push("type=" + encodeURIComponent(t));
+  const j = await api("/api/links" + (ps.length ? "?" + ps.join("&") : ""));
   links = j.links;
   $("st-total").textContent = j.total;
   $("st-hits").textContent = j.total_hits;
@@ -246,6 +269,7 @@ function render(){
   tb.innerHTML = links.map(d => `
     <tr>
       <td><span class="pill">${esc(d.code)}</span></td>
+      <td class="c-type">${tpill(d.type || "其他")}</td>
       <td><a href="${esc(d.share)}" target="_blank" title="${esc(d.url)}">
         <span class="truncate">${esc(d.url)}</span></a></td>
       <td>${d.note ? `<span class="truncate" title="${esc(d.note)}">${esc(d.note)}</span>`
@@ -262,18 +286,21 @@ function render(){
 }
 
 function openNew(){ editing = null; $("m-title").textContent = "新建短链接";
-  $("m-url").value = ""; $("m-note").value = ""; $("m-backdrop").classList.add("show");
+  $("m-url").value = ""; $("m-note").value = ""; $("m-type").value = "网站";
+  $("m-backdrop").classList.add("show");
   setTimeout(() => $("m-url").focus(), 60); }
 
 function openEdit(code){
   const d = links.find(x => x.code === code); if (!d) return;
   editing = code; $("m-title").textContent = "编辑短链接 · " + code;
   $("m-url").value = d.url; $("m-note").value = d.note;
+  $("m-type").value = d.type || "其他";
   $("m-backdrop").classList.add("show");
 }
 
 async function save(){
-  const body = JSON.stringify({url: $("m-url").value, note: $("m-note").value});
+  const body = JSON.stringify({url: $("m-url").value, note: $("m-note").value,
+    type: $("m-type").value});
   const opts = {method: editing ? "PUT" : "POST",
     headers: {"Content-Type":"application/json"}, body};
   const j = editing
@@ -347,6 +374,7 @@ $("l-pass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin();
 $("m-url").addEventListener("keydown", e => { if (e.key === "Enter") save(); });
 $("btn-logout").onclick = async () => { await api("/api/logout", {method:"POST"}); location.reload(); };
 let qh; $("q").addEventListener("input", () => { clearTimeout(qh); qh = setTimeout(load, 250); });
+$("f-type").addEventListener("change", load);
 
 if (LOGGED_IN) load(); else showLogin();
 </script>

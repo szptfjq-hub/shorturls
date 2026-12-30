@@ -25,7 +25,8 @@ Flask + SQLite 的短链接小工具：把长链接变成 **8 位 UUID 短链接
 
 - 创建时自动生成 8 位 `uuid4` hex 短码（如 `a3f9c1d8`），SQLite 查重 + 主键兜底，保证不重复。
 - 目标地址不带 `http(s)://` 前缀时自动补 `https://`。
-- 数据存于 `data/urls.db`（表 `links`：code / url / note / hits / created_at / updated_at）。
+- 数据存于 `data/urls.db`（表 `links`：code / url / note / type / hits / created_at / updated_at）。
+- **类型**：推荐选项 `网站 / 视频 / 图片 / 文件 / 文档 / 其他`（表格彩色 pill，工具栏可按类型过滤）；也接受任意 ≤20 字文本，缺省「其他」；旧库自动迁移为「其他」。朋友页也会显示类型徽标。
 
 ## Docker 部署
 
@@ -50,9 +51,9 @@ docker run -d --name shorturls -p 18018:18018 -v %cd%\data:/app/data --restart u
 | --- | --- | --- |
 | POST | `/api/login` | `{password}` → 会话 cookie |
 | POST | `/api/logout` | 退出 |
-| GET | `/api/links?q=` | 列表（需登录），`q` 搜索码/地址/备注；返回 `total` / `total_hits` |
-| POST | `/api/links` | `{url, note}` → `{code, share}` |
-| PUT | `/api/links/<code>` | `{url, note}` 编辑 |
+| GET | `/api/links?q=&type=` | 列表（需登录）：`q` 搜索码/地址/备注/类型，`type` 精确过滤；返回 `total` / `total_hits` |
+| POST | `/api/links` | `{url, note, type}` → `{code, share}` |
+| PUT | `/api/links/<code>` | `{url, note, type}` 编辑 |
 | DELETE | `/api/links/<code>` | 删除 |
 | PUT | `/api/password` | `{current, new}` 更改密码（新密码 ≥ 4 位） |
 | POST | `/api/password/reset` | 重置回初始密码（需登录） |

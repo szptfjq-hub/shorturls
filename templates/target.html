@@ -21,6 +21,8 @@
     background:linear-gradient(120deg,var(--indigo),var(--violet));
     box-shadow:0 8px 20px rgba(91,108,255,.35)}
   .code{font-family:Consolas,Menlo,monospace;font-size:15px;letter-spacing:2px;color:var(--muted)}
+  .tbadge{display:inline-block;background:#eef0ff;color:#4550e5;border-radius:999px;
+    padding:2px 12px;font-size:12px;font-weight:600}
   .note{background:#f6f7fd;border:1px solid var(--line);border-radius:12px;
     padding:14px 16px;margin:16px 0;font-size:15px;line-height:1.6;white-space:pre-wrap;
     word-break:break-word;text-align:left}
@@ -44,6 +46,7 @@
     <div class="body">
       <div class="badge">🔗</div>
       <div class="code">{{ share }}</div>
+      <div style="margin-top:10px"><span class="tbadge">{{ type }}</span></div>
       {% if note %}
       <div class="note">{{ note }}</div>
       {% else %}
