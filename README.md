@@ -14,11 +14,12 @@ Flask + SQLite 的短链接小工具：把长链接变成 **8 位 UUID 短链接
 
 | 地址 | 说明 |
 | --- | --- |
-| `http://localhost:18018/` | 管理页：新建 / 编辑目标地址与备注 / 删除 / 复制链接（默认密码 `admin123`） |
+| `http://localhost:18018/` | 管理页：新建 / 编辑目标地址与备注 / 删除 / 复制链接 / 更改密码（初始密码 `admin123`，哈希存数据库，登录后可改可重置） |
 | `http://localhost:18018/u/<code>` | 朋友页：显示最终目标 + 备注，点击「前往最终地址」直达，并计一次点击 |
 | `/favicon.ico` `/icon.png` | 图标（`make_icons.py` 生成，纯 stdlib） |
 
-端口 / 密码 / 监听地址可用环境变量改：`PORT`（默认 18018）、`ADMIN_PASSWORD`（默认 `admin123`）、`HOST`（默认 `0.0.0.0`，局域网朋友可直接访问）。
+端口 / 监听地址可用环境变量改：`PORT`（默认 18018）、`HOST`（默认 `0.0.0.0`，局域网朋友可直接访问）。
+`ADMIN_PASSWORD`（默认 `admin123`）只是**首启种子**：第一次启动时哈希写入数据库 `settings` 表（`admin_hash`），之后改密码在管理页「更改密码」里做，改环境变量不再起作用（Docker 部署想换密码：先不设 env 启动一次，或在 compose 里设好再首启）。
 
 ## 短链接规则
 
@@ -53,6 +54,8 @@ docker run -d --name shorturls -p 18018:18018 -v %cd%\data:/app/data --restart u
 | POST | `/api/links` | `{url, note}` → `{code, share}` |
 | PUT | `/api/links/<code>` | `{url, note}` 编辑 |
 | DELETE | `/api/links/<code>` | 删除 |
+| PUT | `/api/password` | `{current, new}` 更改密码（新密码 ≥ 4 位） |
+| POST | `/api/password/reset` | 重置回初始密码（需登录） |
 
 除 `/api/login` 外均需登录（session cookie）。
 

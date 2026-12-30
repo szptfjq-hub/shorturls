@@ -14,6 +14,7 @@ from datetime import datetime
 
 from flask import (Flask, g, jsonify, render_template, request,
                    send_from_directory, session)
+from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -56,6 +57,10 @@ def init_db():
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
     )""")
+    db.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    if not db.execute("SELECT 1 FROM settings WHERE key = 'admin_hash'").fetchone():
+        db.execute("INSERT INTO settings (key, value) VALUES ('admin_hash', ?)",
+                   (generate_password_hash(P),))
     db.commit()
     db.close()
 
@@ -94,6 +99,18 @@ def share_url(code):
 
 def admin_ok():
     return session.get("admin") is True
+
+
+def get_admin_hash():
+    r = get_db().execute("SELECT value FROM settings WHERE key = 'admin_hash'").fetchone()
+    return r["value"] if r else generate_password_hash(P)
+
+
+def set_admin_hash(h):
+    db = get_db()
+    db.execute("INSERT INTO settings (key, value) VALUES ('admin_hash', ?) "
+               "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (h,))
+    db.commit()
 
 
 def guard():
@@ -138,7 +155,7 @@ def icon_png():
 @app.route("/api/login", methods=["POST"])
 def api_login():
     data = request.get_json(force=True, silent=True) or {}
-    if data.get("password") == P:
+    if check_password_hash(get_admin_hash(), data.get("password") or ""):
         session["admin"] = True
         return jsonify(ok=True)
     return jsonify(ok=False, error="密码错误"), 401
@@ -148,6 +165,31 @@ def api_login():
 def api_logout():
     session.pop("admin", None)
     return jsonify(ok=True)
+
+
+@app.route("/api/password", methods=["PUT"])
+def api_change_password():
+    err = guard()
+    if err:
+        return err
+    data = request.get_json(force=True, silent=True) or {}
+    cur = data.get("current") or ""
+    new = (data.get("new") or "").strip()
+    if not check_password_hash(get_admin_hash(), cur):
+        return jsonify(ok=False, error="当前密码错误"), 400
+    if len(new) < 4:
+        return jsonify(ok=False, error="新密码至少 4 位"), 400
+    set_admin_hash(generate_password_hash(new))
+    return jsonify(ok=True)
+
+
+@app.route("/api/password/reset", methods=["POST"])
+def api_reset_password():
+    err = guard()
+    if err:
+        return err
+    set_admin_hash(generate_password_hash(P))
+    return jsonify(ok=True, password=P)
 
 
 @app.route("/api/links")
@@ -249,6 +291,6 @@ if __name__ == "__main__":
     print("  hermes18 · 短链接管理器")
     print("  本机管理页:  http://localhost:%d/" % PORT)
     print("  局域网访问:  http://%s:%d/" % (ip, PORT))
-    print("  管理密码:    %s (环境变量 ADMIN_PASSWORD 可修改)" % P)
+    print("  初始密码:    %s (首启种子, 存于数据库; 登录后可在界面更改/重置)" % P)
     print("=" * 52)
     app.run(host=HOST, port=PORT, debug=False)
