@@ -59,7 +59,8 @@ def init_db():
     )""")
     cols = [r[1] for r in db.execute("PRAGMA table_info(links)").fetchall()]
     if "type" not in cols:
-        db.execute("ALTER TABLE links ADD COLUMN type TEXT NOT NULL DEFAULT '其他'")
+        db.execute("ALTER TABLE links ADD COLUMN type TEXT NOT NULL DEFAULT '其它'")
+    db.execute("UPDATE links SET type = '其它' WHERE type = '其他'")
     db.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
     if not db.execute("SELECT 1 FROM settings WHERE key = 'admin_hash'").fetchone():
         db.execute("INSERT INTO settings (key, value) VALUES ('admin_hash', ?)",
@@ -91,13 +92,13 @@ def norm_url(raw):
 
 
 def norm_type(raw):
-    t = (raw or "").strip() or "其他"
+    t = (raw or "").strip() or "其它"
     return t[:20]
 
 
 def row_dict(r):
     return {"code": r["code"], "url": r["url"], "note": r["note"],
-            "type": r["type"] or "其他", "hits": r["hits"],
+            "type": r["type"] or "其它", "hits": r["hits"],
             "created_at": r["created_at"], "updated_at": r["updated_at"]}
 
 
