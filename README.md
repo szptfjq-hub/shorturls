@@ -1,0 +1,54 @@
+# hermes18 · 短链接管理器
+
+Flask + SQLite 的短链接小工具：把长链接变成 **8 位 UUID 短链接**（不重复），
+发给朋友后，朋友打开短链接页即可看到 **最终目标地址** 和 **备注**，点击按钮直达最终地址。
+
+## 快速开始
+
+双击 `run.bat`（首次自动建 `.venv` 并装依赖），或手动：
+
+```bat
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python app.py
+```
+
+| 地址 | 说明 |
+| --- | --- |
+| `http://localhost:18018/` | 管理页：新建 / 编辑目标地址与备注 / 删除 / 复制链接（默认密码 `admin123`） |
+| `http://localhost:18018/u/<code>` | 朋友页：显示最终目标 + 备注，点击「前往最终地址」直达，并计一次点击 |
+| `/favicon.ico` `/icon.png` | 图标（`make_icons.py` 生成，纯 stdlib） |
+
+端口 / 密码 / 监听地址可用环境变量改：`PORT`（默认 18018）、`ADMIN_PASSWORD`（默认 `admin123`）、`HOST`（默认 `0.0.0.0`，局域网朋友可直接访问）。
+
+## 短链接规则
+
+- 创建时自动生成 8 位 `uuid4` hex 短码（如 `a3f9c1d8`），SQLite 查重 + 主键兜底，保证不重复。
+- 目标地址不带 `http(s)://` 前缀时自动补 `https://`。
+- 数据存于 `data/urls.db`（表 `links`：code / url / note / hits / created_at / updated_at）。
+
+## API
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/api/login` | `{password}` → 会话 cookie |
+| POST | `/api/logout` | 退出 |
+| GET | `/api/links?q=` | 列表（需登录），`q` 搜索码/地址/备注；返回 `total` / `total_hits` |
+| POST | `/api/links` | `{url, note}` → `{code, share}` |
+| PUT | `/api/links/<code>` | `{url, note}` 编辑 |
+| DELETE | `/api/links/<code>` | 删除 |
+
+除 `/api/login` 外均需登录（session cookie）。
+
+## 图标
+
+`make_icons.py`：靛蓝→紫渐变圆角方块 + 白色链环（🔗 意象），纯 stdlib SDF 渲染，
+输出 `favicon.{png,ico}`（16/32/48/256）与 `icon.{png,ico}`。改样式后重跑即可。
+
+## 推到 GitHub
+
+```bat
+git remote add origin https://github.com/szptfjq-hub/hermes18.git
+git push -u origin main
+```
+
+（`data/`、`.venv/` 已在 `.gitignore` 中忽略。）

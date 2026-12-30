@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>短链接不存在 · 短链接管理器</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{--indigo:#5b6cff;--violet:#9b5bff;--ink:#1c2033;--muted:#7a809a;--line:#e8eaf4}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#eef0fb 0%,#f6f2fb 100%);color:var(--ink);
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;padding:24px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;width:min(440px,94vw);
+    box-shadow:0 14px 44px rgba(91,108,255,.16);padding:38px 34px;text-align:center}
+  .badge{font-size:44px;margin-bottom:10px}
+  h1{margin:0 0 8px;font-size:19px}
+  p{color:var(--muted);margin:0 0 4px;font-size:13px;word-break:break-all}
+  a.home{display:inline-block;margin-top:18px;padding:10px 22px;border-radius:10px;
+    color:#fff;text-decoration:none;font-weight:600;
+    background:linear-gradient(120deg,var(--indigo),var(--violet))}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">🔗💔</div>
+    <h1>短链接不存在</h1>
+    <p>/u/{{ code }}</p>
+    <p>它可能已被删除，或链接输错了。</p>
+    <a class="home" href="/">回到管理页</a>
+  </div>
+</body>
+</html>

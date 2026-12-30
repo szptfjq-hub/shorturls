@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>短链接 {{ code }} · 短链接管理器</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{--indigo:#5b6cff;--violet:#9b5bff;--ink:#1c2033;--muted:#7a809a;--line:#e8eaf4}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#eef0fb 0%,#f6f2fb 100%);color:var(--ink);
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;padding:24px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;width:min(560px,94vw);
+    box-shadow:0 14px 44px rgba(91,108,255,.16);overflow:hidden;animation:up .3s ease-out}
+  @keyframes up{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .strip{height:6px;background:linear-gradient(90deg,var(--indigo),var(--violet))}
+  .body{padding:30px 34px 26px;text-align:center}
+  .badge{width:64px;height:64px;margin:0 auto 12px;border-radius:18px;font-size:32px;
+    display:flex;align-items:center;justify-content:center;color:#fff;
+    background:linear-gradient(120deg,var(--indigo),var(--violet));
+    box-shadow:0 8px 20px rgba(91,108,255,.35)}
+  .code{font-family:Consolas,Menlo,monospace;font-size:15px;letter-spacing:2px;color:var(--muted)}
+  .note{background:#f6f7fd;border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;margin:16px 0;font-size:15px;line-height:1.6;white-space:pre-wrap;
+    word-break:break-word;text-align:left}
+  .note.empty-note{color:var(--muted);text-align:center}
+  .tlabel{font-size:12px;color:var(--muted);text-align:left;margin:0 0 6px}
+  .target{display:block;background:#fbfbfe;border:1px dashed #c9cdec;border-radius:10px;
+    padding:11px 13px;font-family:Consolas,Menlo,monospace;font-size:13px;color:var(--ink);
+    word-break:break-all;text-align:left;text-decoration:none}
+  .target:hover{border-color:var(--indigo);color:#4550e5}
+  .go{display:block;margin:20px 0 6px;padding:14px;border-radius:12px;color:#fff;
+    font-size:16px;font-weight:700;text-decoration:none;
+    background:linear-gradient(120deg,var(--indigo),var(--violet));
+    box-shadow:0 8px 20px rgba(91,108,255,.35);transition:.15s}
+  .go:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .meta{font-size:12px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="strip"></div>
+    <div class="body">
+      <div class="badge">🔗</div>
+      <div class="code">{{ share }}</div>
+      {% if note %}
+      <div class="note">{{ note }}</div>
+      {% else %}
+      <div class="note empty-note">（无备注）</div>
+      {% endif %}
+      <p class="tlabel">最终目标</p>
+      <a class="target" href="{{ url }}" title="{{ url }}">{{ url }}</a>
+      <a class="go" href="{{ url }}">前往最终地址 →</a>
+      <div class="meta">短链接 {{ code }} · 已被访问 {{ hits }} 次</div>
+    </div>
+  </div>
+</body>
+</html>
