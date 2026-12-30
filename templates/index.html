@@ -122,7 +122,7 @@
       <select id="f-type" class="sel">
         <option value="">全部类型</option>
         <option>搞笑</option><option>学习</option><option>已学</option>
-        <option>分享</option><option>下载</option><option>其它</option>
+        <option>分享</option><option>下载</option><option>宝宝</option><option>其它</option>
       </select>
       <button class="btn" id="btn-pass" title="更改 / 重置管理密码">更改密码</button>
       <button class="btn" id="btn-logout" title="退出管理">退出</button>
@@ -151,7 +151,7 @@
     <label>类型</label>
     <select id="m-type">
       <option>搞笑</option><option>学习</option><option>已学</option>
-      <option>分享</option><option>下载</option><option>其它</option>
+      <option>分享</option><option>下载</option><option>宝宝</option><option>其它</option>
     </select>
     <label>备注（朋友会看到）</label>
     <textarea id="m-note" rows="3" placeholder="例如：这是给小明的安装包下载页"></textarea>
@@ -220,7 +220,7 @@ const $ = id => document.getElementById(id);
 const esc = s => (s || "").replace(/[&<>"']/g,
   c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TYPE_COLORS = {"搞笑": "#ea7317", "学习": "#2563eb", "已学": "#30a46c",
-  "分享": "#9b5bff", "下载": "#0891b2", "其它": "#8a8fa3"};
+  "分享": "#9b5bff", "下载": "#0891b2", "宝宝": "#ec4899", "其它": "#8a8fa3"};
 const tpill = t => {
   const c = TYPE_COLORS[t] || "#8a8fa3";
   return `<span class="tpill" style="color:${c};background:${c}1c">${esc(t)}</span>`;
