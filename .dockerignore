@@ -1,0 +1,9 @@
+.venv/
+data/
+.git/
+.gitignore
+__pycache__/
+server.log
+*.log
+README.md
+run.bat

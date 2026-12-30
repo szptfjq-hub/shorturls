@@ -26,6 +26,23 @@ Flask + SQLite 的短链接小工具：把长链接变成 **8 位 UUID 短链接
 - 目标地址不带 `http(s)://` 前缀时自动补 `https://`。
 - 数据存于 `data/urls.db`（表 `links`：code / url / note / hits / created_at / updated_at）。
 
+## Docker 部署
+
+```bat
+docker compose up -d --build
+```
+
+或手动：
+
+```bat
+docker build -t shorturls .
+docker run -d --name shorturls -p 18018:18018 -v %cd%\data:/app/data --restart unless-stopped shorturls
+```
+
+- 容器内用 gunicorn（2 worker × 4 线程）跑 `app:app`；`run.bat` 的 `python app.py` 是开发入口，二者等价。
+- SQLite 在卷 `/app/data`（compose 映射到项目 `./data`），重建容器不丢数据。
+- 环境变量：`ADMIN_PASSWORD`（管理密码）、`PORT`（默认 18018）、`HOST`。带健康检查（favicon 探活）。
+
 ## API
 
 | 方法 | 路径 | 说明 |

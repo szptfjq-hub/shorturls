@@ -229,6 +229,9 @@ def not_found(e):
 
 # ---------------- main ----------------
 
+init_db()  # 模块级初始化: gunicorn 等 ASGI/WSGI 服务器导入时也会建库建表
+
+
 def lan_ip():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
@@ -241,7 +244,6 @@ def lan_ip():
 
 
 if __name__ == "__main__":
-    init_db()
     ip = lan_ip()
     print("=" * 52)
     print("  hermes18 · 短链接管理器")

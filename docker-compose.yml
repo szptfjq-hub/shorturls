@@ -1,0 +1,11 @@
+services:
+  shorturls:
+    build: .
+    ports:
+      - "18018:18018"
+    volumes:
+      - ./data:/app/data
+    environment:
+      PORT: "18018"
+      # 管理密码: env ADMIN_PASSWORD (取消注释并改值; 默认 admin123)
+    restart: unless-stopped
