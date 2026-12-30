@@ -201,6 +201,16 @@ def api_reset_password():
     return jsonify(ok=True, password=P)
 
 
+@app.route("/api/db", methods=["GET"])
+def api_download_db():
+    """下载数据库备份 urls.db (需登录)."""
+    err = guard()
+    if err:
+        return err
+    return send_from_directory(DATA_DIR, "urls.db", as_attachment=True,
+                               download_name="urls.db")
+
+
 @app.route("/api/links")
 def api_list():
     err = guard()

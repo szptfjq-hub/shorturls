@@ -57,6 +57,7 @@ docker run -d --name shorturls -p 18018:18018 -v %cd%\data:/app/data --restart u
 | DELETE | `/api/links/<code>` | 删除 |
 | PUT | `/api/password` | `{current, new}` 更改密码（新密码 ≥ 4 位） |
 | POST | `/api/password/reset` | 重置回初始密码（需登录） |
+| GET | `/api/db` | 下载数据库备份 `urls.db`（需登录，attachment） |
 
 除 `/api/login` 外均需登录（session cookie）。
 
