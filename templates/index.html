@@ -158,6 +158,7 @@
       把这个链接发给朋友，TA 打开即可看到目标与备注
     </p>
     <div class="modal-actions">
+      <button class="btn" id="s-close">完成</button>
       <a class="btn" id="s-open" target="_blank">打开看看</a>
       <button class="btn primary" id="s-copy">复制链接</button>
     </div>
@@ -289,6 +290,17 @@ $("btn-new").onclick = openNew;
 $("m-cancel").onclick = () => $("m-backdrop").classList.remove("show");
 $("m-save").onclick = save;
 $("s-copy").onclick = () => copyText($("s-link").textContent);
+$("s-close").onclick = () => $("s-backdrop").classList.remove("show");
+["m-backdrop", "s-backdrop"].forEach(id => {
+  const bd = $(id);
+  bd.addEventListener("click", e => { if (e.target === bd) bd.classList.remove("show"); });
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  $("m-backdrop").classList.remove("show");
+  $("s-backdrop").classList.remove("show");
+  if (LOGGED_IN) $("l-backdrop").classList.remove("show");
+});
 $("l-go").onclick = doLogin;
 $("l-pass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
 $("m-url").addEventListener("keydown", e => { if (e.key === "Enter") save(); });
